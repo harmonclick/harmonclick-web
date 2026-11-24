@@ -106,6 +106,7 @@
               <li>${HC.icono.camion}Envío gratis en todos tus pedidos</li>
               <li>${HC.icono.tarjeta}Pago seguro: tarjeta, OXXO o transferencia</li>
               <li>${HC.icono.escudo}Producto 100% original</li>
+              <li>${HC.icono.escudo}<span>Si no llega o llega dañado, te devolvemos tu dinero · <a href="/garantia-y-devoluciones.html">Ver garantía</a></span></li>
             </ul>
             <div class="zona--compacta" id="revisor"></div>
             <div class="checkout-form" id="checkout-form" style="display:none">
