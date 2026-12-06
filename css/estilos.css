@@ -279,6 +279,8 @@ a:where(:not(.btn):not(.tarjeta):not(.icono-btn):not(.wa-flotante):not(.cabecera
 .zona--compacta .campo-cp input { height: 52px; }
 .zona--compacta h2 { font-size: var(--t-base); font-family: var(--f-cuerpo); font-weight: 600; letter-spacing: 0; }
 .zona--compacta .campo-cp input { background: var(--surface); }
+.zona--compacta .cp-form .btn { --bg-b: var(--gold); --fg: var(--fondo); --bd: var(--gold); font-weight: 700; }
+.zona--compacta .cp-form .btn:hover { --bg-b: #c9a830; --bd: #c9a830; }
 
 /* ---------- Distintivos de confianza ---------- */
 .confianza { background: var(--bg); padding-block: var(--s6); }
