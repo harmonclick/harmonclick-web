@@ -8,6 +8,7 @@
     const p = HC.producto(datos, idProducto);
     const raiz = HC.$("#producto-raiz");
     if (!p) { raiz.innerHTML = '<div class="contenedor vacio"><h1>No encontramos este producto</h1><a class="btn" href="index.html#productos">Ver productos</a></div>'; return; }
+    HC.registrarEvento("ver_producto", { producto: p.nombreCorto, precio: p.precios.uno.precio });
 
     const t = p.tema;
     const claves = HC.paquetesDe(p).map((x) => x.clave);
@@ -335,7 +336,8 @@
         origen: "Web (producto)"
       };
       if (datos.sitio.pedidosUrl) {
-        fetch(datos.sitio.pedidosUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pedido) }).catch(() => {});
+        /* keepalive: el registro termina aunque la página ya se haya ido a Mercado Pago */
+        fetch(datos.sitio.pedidosUrl, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pedido) }).catch(() => {});
       }
 
       /* Redirigir al pago con Mercado Pago */

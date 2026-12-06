@@ -5,7 +5,7 @@
   document.documentElement.classList.add("js");
 
   const HC = (window.HC = {});
-  const VERSION = "20261206d";   // lo actualiza herramientas/actualizar_version.py (evita datos viejos en caché)
+  const VERSION = "20261206e";   // lo actualiza herramientas/actualizar_version.py (evita datos viejos en caché)
   const CLAVE_CARRITO = "hc_carrito_v1";
   const CLAVE_ZONA = "hc_zona_v1";
 
@@ -65,10 +65,26 @@
   /* Botones generales de WhatsApp: abren el chat con el mensaje de bienvenida (sitio.mensajeWhatsApp). El pedido del carrito usa su propio mensaje. */
   HC.waGeneral = (datos) => HC.waUrl(datos, datos.sitio.mensajeWhatsApp);
   /* Analytics (GA4). El registro nunca debe estorbar la compra. */
+  /* Eventos del sitio → nombres estándar del píxel de Meta (para optimizar anuncios a la web) */
+  const EVENTOS_META = {
+    ver_producto: "ViewContent",
+    comprar_ahora: "InitiateCheckout",
+    pedido_enviado: "InitiateCheckout",
+    clic_whatsapp: "Contact"
+  };
   HC.registrarEvento = (nombre, parametros) => {
+    const p = parametros || {};
     try {
-      if (typeof window.gtag !== "function") return;
-      window.gtag("event", nombre, parametros || {});
+      if (typeof window.gtag === "function") window.gtag("event", nombre, p);
+    } catch (e) { /* sin registro, pero la compra sigue */ }
+    try {
+      const meta = EVENTOS_META[nombre];
+      if (meta && typeof window.fbq === "function") {
+        const valor = Number(p.precio ?? p.valor);
+        const datosMeta = { content_name: p.producto || undefined, currency: "MXN" };
+        if (Number.isFinite(valor) && valor > 0) datosMeta.value = valor;
+        window.fbq("track", meta, datosMeta);
+      }
     } catch (e) { /* sin registro, pero la compra sigue */ }
   };
   /* Evento "clic_whatsapp" cada vez que alguien abre WhatsApp. producto = nombre del producto cuando aplica. */
