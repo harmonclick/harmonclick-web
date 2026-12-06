@@ -373,9 +373,11 @@
         const r = rSync || await HC.consultarCP(v.cp).catch(() => null);
         const pago = pagoDe(r);
 
-        /* Determinar si podemos ir directo a Mercado Pago (1 solo producto con link) */
+        /* Directo a Mercado Pago: 1 solo producto con link, o el Combo Ella & Él solo (1 URO + 1 Shilajit) por su precio exacto */
+        const combo = datos.sitio.combo;
         const urlPagoDirecto = c.lineas.length === 1 && !c.comboAplicado && c.lineas[0].mercadoPago
-          ? c.lineas[0].mercadoPago : null;
+          ? c.lineas[0].mercadoPago
+          : (c.comboAplicado && c.lineas.length === 2 && c.total === combo.precio && combo.mercadoPago ? combo.mercadoPago : null);
 
         const url = HC.waUrl(datos, textoWhatsApp(datos, v, c, r));
         const pedido = {

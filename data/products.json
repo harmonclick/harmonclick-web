@@ -19,7 +19,8 @@
     "combo": {
       "nombre": "Combo Ella & Él",
       "productos": ["uro", "shilajit"],
-      "precio": 828
+      "precio": 828,
+      "mercadoPago": "https://mpago.la/2gkmKeu"
     },
     "mensajeWhatsApp": "¡Hola! Vengo de harmonclick.com y quiero información",
     "notaCombinados": "¿Combinas productos? Tu asesora te confirmará si aplica un descuento especial 💚"
