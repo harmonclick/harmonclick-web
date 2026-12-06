@@ -483,6 +483,8 @@ a:where(:not(.btn):not(.tarjeta):not(.icono-btn):not(.wa-flotante):not(.cabecera
 .checkout-form .btn--compra { margin-top: var(--s4); }
 .checkout__confianza { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s3); font-size: var(--t-xs); color: var(--ink-2); }
 .checkout__confianza svg { width: 16px; height: 16px; flex: none; color: var(--gold); }
+.checkout__metodos { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; justify-content: flex-start; }
+.metodo-badge { display: inline-flex; align-items: center; gap: .25rem; padding: .2rem .55rem; border-radius: .35rem; font-size: .7rem; font-weight: 600; letter-spacing: .02em; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: var(--ink-2); }
 @media (min-width: 600px) { .checkout__campos { grid-template-columns: 1fr 1fr; } .checkout__campo:nth-child(n+3) { grid-column: 1 / -1; } }
 .pp-botones { display: grid; gap: var(--s3); margin-top: var(--s5); }
 .pp-envio { list-style: none; display: grid; gap: var(--s3); margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }

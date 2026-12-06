@@ -56,16 +56,21 @@
       </div>
       <datalist id="estados">${ESTADOS.map((e) => `<option value="${e}">`).join("")}</datalist>
       <div class="trampa" aria-hidden="true"><label>No llenes este campo<input type="text" name="web_extra" tabindex="-1" autocomplete="off"></label></div>
-      <button class="btn btn--compra btn--bloque" type="submit" id="btn-pedir">Pedir</button>
+      <button class="btn btn--compra btn--bloque" type="submit" id="btn-pedir">Pagar con Mercado Pago</button>
+      <div class="checkout__metodos" style="justify-content:center;margin:.6rem 0">
+        <span class="metodo-badge">💳 Tarjeta</span>
+        <span class="metodo-badge">🏪 OXXO</span>
+        <span class="metodo-badge">🏦 Transferencia</span>
+      </div>
       <p class="privacidad">🔒 Tus datos solo se usan para enviar tu pedido.</p>
       <div id="pedido-error" aria-live="assertive"></div>
     </form>`;
 
   /* Forma de pago */
   const pagoDe = (r) => (r && r.cubierto
-    ? { texto: "Pago en línea con tarjeta (Mercado Pago)", clave: "pago_anticipado" }
-    : r ? { texto: "Pago en línea con tarjeta (Mercado Pago)", clave: "pago_anticipado" }
-    : { texto: "Pago en línea con tarjeta (Mercado Pago)", clave: "pago_anticipado" });
+    ? { texto: "Pago en línea con Mercado Pago (tarjeta, OXXO o transferencia)", clave: "pago_anticipado" }
+    : r ? { texto: "Pago en línea con Mercado Pago (tarjeta, OXXO o transferencia)", clave: "pago_anticipado" }
+    : { texto: "Pago en línea con Mercado Pago (tarjeta, OXXO o transferencia)", clave: "pago_anticipado" });
 
   /* Mensaje de WhatsApp: el respaldo y el botón "Escribir por WhatsApp ahora" usan este mismo texto */
   const textoWhatsApp = (datos, v, c, r) => {
@@ -148,8 +153,8 @@
         </div>`).join("");
 
       const pagoTxt = !zona || zona.cubierto === undefined
-        ? "Pago seguro en línea con tarjeta vía Mercado Pago. Escribe tu C.P. para confirmar la cobertura de envío."
-        : zona.cubierto ? `Pago en línea con tarjeta (Mercado Pago). Entrega estimada: ${zona.dias}.`
+        ? "Pago seguro vía Mercado Pago: tarjeta, OXXO o transferencia. Escribe tu C.P. para confirmar la cobertura de envío."
+        : zona.cubierto ? `Pago seguro vía Mercado Pago: tarjeta, OXXO o transferencia. Entrega estimada: ${zona.dias}.`
         : "Tu zona aún no está en nuestra cobertura. Escríbenos por WhatsApp y te ayudamos con tu envío.";
 
       raiz.innerHTML = `
@@ -168,7 +173,7 @@
             <div class="fila-resumen fila-resumen--total"><span>Total a pagar</span><span class="precio">${HC.fmt(calc.total)}</span></div>
             ${calc.ahorroTotal > 0 ? `<p class="combo-aplicado">${calc.comboAplicado ? `¡Aplicamos el ${calc.comboNombre}! ` : ""}Con tus paquetes ahorras ${HC.fmt(calc.ahorroTotal)}.</p>` : ""}
             ${calc.distintos >= 2 ? `<p class="nota-combinados">${datos.sitio.notaCombinados}</p>` : ""}
-            <button class="btn btn--compra btn--bloque" type="button" id="btn-finalizar" style="margin-top:var(--s5)">Finalizar compra</button>
+            <button class="btn btn--compra btn--bloque" type="button" id="btn-finalizar" style="margin-top:var(--s5)">Pagar ahora</button>
             <p class="nota" style="margin:var(--s4) 0 0" id="nota-pago">${pagoTxt}</p>
           </section>
         </div>
@@ -271,7 +276,7 @@
       const mostrarZona = (r) => {
         if (r && r.cubierto) {
           aviso("aviso--ok", "checkCirculo", `<strong>¡Llegamos a tu zona!</strong> Envío gratis. Entrega estimada: ${r.dias}.`);
-          nota.textContent = `Pago en línea con tarjeta (Mercado Pago). Entrega estimada: ${r.dias}.`;
+          nota.textContent = `Pago seguro vía Mercado Pago: tarjeta, OXXO o transferencia. Entrega estimada: ${r.dias}.`;
           campo("municipio").value = r.municipio;
           campo("estado").value = r.estado;
           resumenZona.textContent = `📍 ${r.municipio}, ${r.estado}`;
@@ -301,7 +306,7 @@
         resumenZona.hidden = true;
         resumenZona.textContent = "";
         salida.innerHTML = "";
-        nota.textContent = "Pago seguro en línea con tarjeta vía Mercado Pago. Escribe tu C.P. para confirmar la cobertura de envío.";
+        nota.textContent = "Pago seguro vía Mercado Pago: tarjeta, OXXO o transferencia. Escribe tu C.P. para confirmar la cobertura de envío.";
         cargarColonias([]);
       };
       const revisarCP = async (cpActual) => {
@@ -364,16 +369,14 @@
         v.referencias = campo("referencias").value.trim();
         const c = HC.calcular(datos, HC.carrito.leer());
         const nombres = c.lineas.map((l) => l.producto.nombreCorto).join(", ");
-        // Sin registro en línea: WhatsApp se abre desde este clic, antes de cualquier espera (iPhone lo bloquearía)
         const rSync = zona && zona.cp === v.cp ? zona : HC.consultarCPSync(v.cp);
-        if (!datos.sitio.pedidosUrl) {
-          const urlDirecta = HC.waUrl(datos, textoWhatsApp(datos, v, c, rSync));
-          HC.registrarWhatsApp("pedido_directo", nombres);
-          if (!abrirWhatsApp(urlDirecta)) window.location.href = urlDirecta;
-          return;
-        }
         const r = rSync || await HC.consultarCP(v.cp).catch(() => null);
         const pago = pagoDe(r);
+
+        /* Determinar si podemos ir directo a Mercado Pago (1 solo producto con link) */
+        const urlPagoDirecto = c.lineas.length === 1 && !c.comboAplicado && c.lineas[0].mercadoPago
+          ? c.lineas[0].mercadoPago : null;
+
         const url = HC.waUrl(datos, textoWhatsApp(datos, v, c, r));
         const pedido = {
           productos: resumenProductos(c),
@@ -383,23 +386,36 @@
           direccion: `${v.calle}, Col. ${v.colonia}, ${v.municipio}, ${v.estado}, C.P. ${v.cp}`,
           referencias: v.referencias,
           correo: v.correo,
-          pago: pago.texto,
+          pago: urlPagoDirecto ? "Mercado Pago (Link de pago)" : pago.texto,
           origen: "Web (carrito)",
-          web_extra: campo("web_extra").value   // trampa anti-spam: los robots la llenan
+          web_extra: campo("web_extra").value
         };
 
         enviando = true;
         btnPedir.disabled = true;
-        btnPedir.textContent = "Enviando…";
-        const guardado = !pedido.web_extra && await guardarPedido(datos.sitio.pedidosUrl, pedido).then(() => true, () => false);
+        btnPedir.textContent = "Procesando…";
 
+        /* Registrar pedido en Google Sheet */
+        const guardado = datos.sitio.pedidosUrl && !pedido.web_extra
+          ? await guardarPedido(datos.sitio.pedidosUrl, pedido).then(() => true, () => false)
+          : false;
+
+        HC.registrarEvento("pedido_enviado", { producto: nombres, valor: c.total, metodo_pago: urlPagoDirecto ? "mercado_pago" : pago.clave, moneda: "MXN" });
+
+        if (urlPagoDirecto) {
+          /* Un solo producto: redirigir directo a Mercado Pago */
+          HC.carrito.vaciar();
+          window.location.href = urlPagoDirecto;
+          return;
+        }
+
+        /* Varios productos o combo: WhatsApp con los datos (los links de MP se envían desde ahí) */
         if (guardado) {
-          HC.registrarEvento("pedido_enviado", { producto: nombres, valor: c.total, metodo_pago: pago.clave, moneda: "MXN" });
           HC.carrito.vaciar();
           mostrarGracias(url);
           return;
         }
-        const abrio = abrirWhatsApp(url);   // respaldo: el pedido no se pierde aunque falle el registro
+        const abrio = abrirWhatsApp(url);
         if (abrio) HC.registrarWhatsApp("pedido_respaldo", nombres);
         enviando = false;
         btnPedir.disabled = false;

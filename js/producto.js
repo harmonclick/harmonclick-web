@@ -103,7 +103,7 @@
             ${textoCuatro}
             <ul class="pp-envio">
               <li>${HC.icono.camion}Envío gratis en todos tus pedidos</li>
-              <li>${HC.icono.tarjeta}Pago seguro con tarjeta · Hasta 24 meses</li>
+              <li>${HC.icono.tarjeta}Pago seguro: tarjeta, OXXO o transferencia</li>
               <li>${HC.icono.escudo}Producto 100% original</li>
             </ul>
             <div class="zona--compacta" id="revisor"></div>
@@ -138,9 +138,14 @@
                   </div>
                 </div>
                 <div class="checkout__error" id="ch-error" role="alert"></div>
-                <button class="btn btn--compra btn--bloque" type="submit" id="btn-comprar">COMPRAR AHORA</button>
+                <button class="btn btn--compra btn--bloque" type="submit" id="btn-comprar">PAGAR CON MERCADO PAGO</button>
                 <div class="checkout__confianza">
-                  ${HC.icono.candado}<span>Tus datos están protegidos · Pago seguro con Mercado Pago</span>
+                  ${HC.icono.candado}<span>Pago seguro vía Mercado Pago · Tarjeta, OXXO o transferencia</span>
+                </div>
+                <div class="checkout__metodos">
+                  <span class="metodo-badge">💳 Tarjeta</span>
+                  <span class="metodo-badge">🏪 OXXO</span>
+                  <span class="metodo-badge">🏦 Transferencia</span>
                 </div>
               </form>
             </div>
@@ -288,8 +293,8 @@
       this.value = this.value.replace(/\D/g, "").slice(0, 10);
     });
 
-    /* Enviar pedido por WhatsApp */
-    formPedido.addEventListener("submit", (e) => {
+    /* Enviar pedido: registra en Google Sheet y redirige al pago con Mercado Pago */
+    formPedido.addEventListener("submit", async (e) => {
       e.preventDefault();
       chError.textContent = "";
 
@@ -311,22 +316,30 @@
 
       const paq = HC.paquete(p, clave);
 
-      const mensaje = [
-        `¡Hola! Quiero hacer un pedido desde harmonclick.com`,
-        ``,
-        `📦 *${p.nombreCorto} – ${paq.nombre}* ($${Math.round(paq.precio)})`,
-        ``,
-        `👤 ${nombre}`,
-        `📱 ${tel}`,
-        email ? `📧 ${email}` : "",
-        `📍 CP ${zonaActual.cp} – ${colonia}, ${zonaActual.municipio}, ${zonaActual.estado}`,
-        `🏠 ${calle}`,
-        ref ? `📝 Ref: ${ref}` : "",
-      ].filter(Boolean).join("\n");
+      /* Link de Mercado Pago del paquete seleccionado */
+      const urlPago = paq.mercadoPago;
+      if (!urlPago) { mostrarError("Este paquete no tiene enlace de pago. Escríbenos por WhatsApp."); return; }
 
       HC.registrarEvento("comprar_ahora", { producto: p.nombreCorto, paquete: paq.nombre, precio: paq.precio });
 
-      window.open(HC.waUrl(datos, mensaje), "_blank", "noopener");
+      /* Registrar pedido en Google Sheet (sin bloquear el pago) */
+      const pedido = {
+        productos: `${p.nombreCorto} (${paq.nombre})`,
+        total: paq.precio,
+        nombre: nombre,
+        whatsapp: tel.replace(/\D/g, ""),
+        direccion: `${calle}, Col. ${colonia}, ${zonaActual.municipio}, ${zonaActual.estado}, C.P. ${zonaActual.cp}`,
+        referencias: ref,
+        correo: email,
+        pago: "Mercado Pago (Link de pago)",
+        origen: "Web (producto)"
+      };
+      if (datos.sitio.pedidosUrl) {
+        fetch(datos.sitio.pedidosUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pedido) }).catch(() => {});
+      }
+
+      /* Redirigir al pago con Mercado Pago */
+      window.location.href = urlPago;
     });
 
     function mostrarError(msg) {

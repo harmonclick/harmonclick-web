@@ -5,7 +5,7 @@
   document.documentElement.classList.add("js");
 
   const HC = (window.HC = {});
-  const VERSION = "20261206";   // lo actualiza herramientas/actualizar_version.py (evita datos viejos en caché)
+  const VERSION = "20261206b";   // lo actualiza herramientas/actualizar_version.py (evita datos viejos en caché)
   const CLAVE_CARRITO = "hc_carrito_v1";
   const CLAVE_ZONA = "hc_zona_v1";
 
@@ -104,14 +104,14 @@
   /* Precio de una línea del carrito según la cantidad de frascos del MISMO producto */
   HC.precioLinea = (p, qty) => {
     const pr = p.precios;
-    let total, etiqueta;
+    let total, etiqueta, mercadoPago;
     qty = Math.min(qty, HC.maxFrascos(p));
-    if (qty <= 1) { total = pr.uno.precio; etiqueta = "1 frasco"; }
-    else if (qty === 2) { total = pr.duo.precio; etiqueta = "Dúo Bienestar"; }
-    else if (qty === 3 && pr.trio) { total = pr.trio.precio; etiqueta = "Trío Bienestar"; }
-    else { total = qty * pr.cuatroMas.precio; etiqueta = `${qty} frascos a ${HC.fmt(pr.cuatroMas.precio)} c/u`; }
+    if (qty <= 1) { total = pr.uno.precio; etiqueta = "1 frasco"; mercadoPago = pr.uno.mercadoPago || null; }
+    else if (qty === 2) { total = pr.duo.precio; etiqueta = "Dúo Bienestar"; mercadoPago = pr.duo.mercadoPago || null; }
+    else if (qty === 3 && pr.trio) { total = pr.trio.precio; etiqueta = "Trío Bienestar"; mercadoPago = pr.trio.mercadoPago || null; }
+    else { total = qty * pr.cuatroMas.precio; etiqueta = `${qty} frascos a ${HC.fmt(pr.cuatroMas.precio)} c/u`; mercadoPago = pr.cuatroMas && pr.cuatroMas.mercadoPago || null; }
     const normal = pr.uno.precio * Math.max(qty, 1);
-    return { total, etiqueta, ahorro: Math.max(0, normal - total) };
+    return { total, etiqueta, ahorro: Math.max(0, normal - total), mercadoPago };
   };
   /* Calcula todo el carrito: líneas, Combo Ella & Él, totales */
   HC.calcular = (datos, items) => {
