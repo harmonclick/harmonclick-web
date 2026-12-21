@@ -16,7 +16,7 @@
     colonia: { err: "Elige o escribe tu colonia.", ok: (v) => v.trim().length >= 2 },
     municipio: { err: "Escribe tu municipio o ciudad.", ok: (v) => v.trim().length >= 2, zona: true },
     estado: { err: "Escribe o elige tu estado.", ok: (v) => v.trim().length >= 3, zona: true },
-    correo: { err: "Escribe un correo válido, por ejemplo nombre@correo.com", ok: (v) => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) }
+    correo: { err: "Escribe un correo válido, por ejemplo nombre@correo.com", ok: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) }
   };
 
   const txt = (id, etiqueta, attrs, extra) => `
@@ -30,6 +30,7 @@
     <form class="formulario" id="form-pedido" novalidate>
       ${txt("nombre", "Nombre completo", 'type="text" autocomplete="name" required aria-required="true"')}
       ${txt("telefono", "WhatsApp (10 dígitos)", 'type="tel" inputmode="numeric" autocomplete="tel-national" required aria-required="true"')}
+      ${txt("correo", "Correo electrónico", 'type="email" inputmode="email" autocomplete="email" required aria-required="true"', '<p class="checkout__ayuda">Ahí te enviamos la confirmación y tu número de guía.</p>')}
       ${txt("cp", "Código postal", 'type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-required="true"', '<div id="estado-cp" aria-live="polite" style="margin-top:.5rem"></div>')}
       ${txt("calle", "Calle y número", 'type="text" autocomplete="address-line1" required aria-required="true"')}
       <div class="campo">
@@ -45,10 +46,9 @@
       </div>
       <p class="zona-resumen" id="zona-resumen" hidden></p>
       <div class="extras-enlace" id="enlace-extras">
-        <button class="enlace-campo" type="button" id="btn-extras" aria-expanded="false" aria-controls="bloque-extras">+ Agregar referencias o correo (opcional)</button>
+        <button class="enlace-campo" type="button" id="btn-extras" aria-expanded="false" aria-controls="bloque-extras">+ Agregar referencias (opcional)</button>
       </div>
       <div id="bloque-extras" hidden>
-        ${txt("correo", "Correo electrónico (opcional)", 'type="email" inputmode="email" autocomplete="email"')}
         <div class="campo">
           <label for="f-referencias">Referencias (opcional)</label>
           <textarea id="f-referencias" name="referencias" rows="3" autocomplete="off" placeholder="Ejemplo: portón negro, casa de dos pisos, entre Calle Hidalgo y Calle Morelos"></textarea>
@@ -260,7 +260,7 @@
         enlaceExtras.hidden = si;
         btnExtras.setAttribute("aria-expanded", String(si));
       };
-      btnExtras.addEventListener("click", () => { mostrarExtras(true); campo("correo").focus(); });
+      btnExtras.addEventListener("click", () => { mostrarExtras(true); campo("referencias").focus(); });
 
       Object.keys(REGLAS).forEach((id) => {
         const el = campo(id);
@@ -355,7 +355,6 @@
         if (enviando) return;
         errorEnvio.innerHTML = "";
         const errores = Object.keys(REGLAS).filter((id) => !validar(id, true));
-        if (errores.includes("correo")) mostrarExtras(true);
         if (errores.length) {
           const primero = elementoDe(errores[0]);
           primero.scrollIntoView({ block: "center", behavior: "smooth" });

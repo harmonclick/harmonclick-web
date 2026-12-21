@@ -765,3 +765,4 @@ body.con-barra, body.con-carro { padding-bottom: calc(var(--bar-prod) + var(--ba
 .opinion__autor { font-size: var(--t-sm); color: var(--ink-2); }
 .opiniones__mas a { color: var(--ink-2); font-size: var(--t-sm); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: .35rem; }
 .opiniones__mas a:hover { color: var(--ink); }
+.checkout__ayuda { margin: .35rem 0 0; font-size: var(--t-xs); color: var(--ink-2); }
