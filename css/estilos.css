@@ -755,3 +755,13 @@ body.con-barra, body.con-carro { padding-bottom: calc(var(--bar-prod) + var(--ba
 
 /* ---------- Página de gracias ---------- */
 .gracias__acciones { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+
+/* ---------- Opiniones de clientes ---------- */
+.opiniones { max-width: 720px; margin: 0 auto; display: grid; gap: var(--s5); justify-items: center; text-align: center; }
+.opinion { margin: 0; padding: var(--s6) var(--s5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg, 18px); width: 100%; }
+.opinion__sello { color: var(--gold); font-size: var(--t-xs); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin-bottom: var(--s4); }
+.opinion__texto { margin: 0 0 var(--s4); }
+.opinion__texto p { font-family: "Fraunces", Georgia, serif; font-size: var(--t-xl); line-height: 1.45; color: var(--ink); margin: 0 auto; max-width: 52ch; }
+.opinion__autor { font-size: var(--t-sm); color: var(--ink-2); }
+.opiniones__mas a { color: var(--ink-2); font-size: var(--t-sm); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: .35rem; }
+.opiniones__mas a:hover { color: var(--ink); }
