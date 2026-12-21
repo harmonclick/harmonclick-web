@@ -8,7 +8,8 @@ QUÉ HACE
       - el Estado cambia solo a "Pagado"
       - al cliente le llega "¡Gracias por tu pedido!" con el logo y sus productos (cada uno lleva a su página)
       - a ti te llega "Pago confirmado" para que subas el pedido a Dropi
- 4. Cuando copias Paquetería + Guía de Dropi en la hoja → al cliente le llega "Tu pedido va en camino".
+ 4. Cuando eliges la Paquetería (lista) y escribes la Guía de Dropi → el Link de rastreo se llena solo
+    y al cliente le llega "Tu pedido va en camino" con el botón para rastrear.
  5. Cuando pones Estado = Entregado → al cliente le llega "Tu pedido llegó".
  Cada correo sale una sola vez por pedido (columna "Correos enviados").
  Si algo falla, la web usa el Link de pago fijo de siempre: la venta no se pierde.
@@ -40,6 +41,15 @@ const C = { productos: 2, total: 3, nombre: 4, whatsapp: 5, direccion: 6, correo
 const TEXTO_ENTREGA = "Tu pedido llega en 3 a 7 días hábiles. En temporada alta o campañas puede tardar un poco más por el volumen de pedidos.";
 const NOMBRES_PAQUETE = { uno: "1 frasco", duo: "Dúo Bienestar", trio: "Trío Bienestar" };
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Paqueterías de Dropi y su página de rastreo (las mismas del bot: config/negocio.md, sección "Paqueterías")
+const PAQUETERIAS = {
+  "Quality Post": "https://wstracking.qualitypost.com.mx/portal_seguimiento",
+  "Veloces": "https://tracking.veloces.app/",
+  "Tiui": "https://tiuiamigo.tiui.mx/rastreo",
+  "Ampm": "https://grupoampm.com/rastreador/",
+  "Coordi": "https://coordi.com/rastreo/",
+  "Afimex": "https://afimex.net/rastrea-envio"
+};
 
 /* ================= Entrada: todo lo que llega por POST ================= */
 
@@ -178,9 +188,17 @@ function prepararColumnas(hoja) {
   const encabezado = hoja.getRange(1, 1, 1, COLUMNAS.length);
   if (encabezado.getValues()[0][COLUMNAS.length - 1] !== COLUMNAS[COLUMNAS.length - 1]) {
     encabezado.setValues([COLUMNAS]);
-    const regla = SpreadsheetApp.newDataValidation().requireValueInList(ESTADOS, true).setAllowInvalid(false).build();
-    hoja.getRange(2, C.estado, Math.max(1, hoja.getMaxRows() - 1), 1).setDataValidation(regla);
+    aplicarListas(hoja);
   }
+}
+
+/* Listas desplegables: Estado y Paquetería */
+function aplicarListas(hoja) {
+  hoja = hoja || obtenerHoja();
+  const filas = Math.max(1, hoja.getMaxRows() - 1);
+  const lista = (valores) => SpreadsheetApp.newDataValidation().requireValueInList(valores, true).setAllowInvalid(false).build();
+  hoja.getRange(2, C.estado, filas, 1).setDataValidation(lista(ESTADOS));
+  hoja.getRange(2, C.paqueteria, filas, 1).setDataValidation(lista(Object.keys(PAQUETERIAS)));
 }
 
 /* Aviso para ti cuando entra un pedido */
@@ -296,7 +314,7 @@ function instalarDisparador() {
     .filter((t) => t.getHandlerFunction() === "alEditar")
     .forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger("alEditar").forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
-  prepararColumnas(obtenerHoja());
+  aplicarListas(obtenerHoja());
 }
 
 function alEditar(e) {
@@ -314,6 +332,12 @@ function alEditar(e) {
 /* Revisa una fila y manda el correo que toque (cada uno una sola vez) */
 function revisarFila(hoja, fila) {
   const v = hoja.getRange(fila, 1, 1, COLUMNAS.length).getValues()[0];
+  // Al elegir la paquetería, el link de rastreo se llena solo (si está vacío)
+  const linkPaqueteria = PAQUETERIAS[String(v[C.paqueteria - 1] || "").trim()];
+  if (linkPaqueteria && !String(v[C.link - 1] || "").trim()) {
+    hoja.getRange(fila, C.link).setValue(linkPaqueteria);
+    v[C.link - 1] = linkPaqueteria;
+  }
   const dato = (col) => String(v[col - 1] || "").trim();
   const correo = dato(C.correo);
   if (!CORREO_VALIDO.test(correo)) return;
@@ -381,7 +405,7 @@ function correoEnCamino(p) {
     [
       "Tu paquete ya salió y va rumbo a tu puerta.",
       "<strong>Paquetería:</strong> " + esc(p.paqueteria) + "<br><strong>Número de guía:</strong> " + esc(p.guia),
-      boton ? "Con el botón de abajo puedes ver dónde va tu paquete." : "Puedes rastrearlo con tu número de guía en la página de la paquetería.",
+      boton ? "Con el botón de abajo entras a la página de la paquetería: escribe ahí tu número de guía para ver dónde va tu paquete." : "Puedes rastrearlo con tu número de guía en la página de la paquetería.",
       "Ten tu teléfono a la mano: la paquetería puede llamarte el día de la entrega."
     ],
     boton
@@ -454,7 +478,7 @@ function esc(s) {
 /* Ejecutar a mano para ver los 3 correos de ejemplo en tu bandeja */
 function probarCorreos() {
   const ejemplo = { nombre: "Leslie", productos: "Probiótico Vaginal URO (1 frasco)", total: "479", id: "HC-261221-EJEMP",
-                    direccion: "Av. Ejemplo 123, Col. Centro, Zapopan, Jalisco, C.P. 45030", paqueteria: "Estafeta", guia: "1234567890", link: "" };
+                    direccion: "Av. Ejemplo 123, Col. Centro, Zapopan, Jalisco, C.P. 45030", paqueteria: "Quality Post", guia: "DPI1234567890", link: PAQUETERIAS["Quality Post"] };
   [correoGracias(ejemplo), correoEnCamino(ejemplo), correoEntregado(ejemplo)].forEach((m) =>
     MailApp.sendEmail({ to: CORREO_AVISOS, subject: "[PRUEBA] " + m.asunto, htmlBody: m.html, body: m.texto, name: "Harmon & Click" }));
 }
