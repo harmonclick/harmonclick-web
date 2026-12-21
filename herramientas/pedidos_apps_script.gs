@@ -40,7 +40,7 @@ const COLUMNAS = ["Fecha", "Productos / paquetes", "Total", "Nombre", "WhatsApp"
 const ESTADOS = ["Por confirmar pago", "Pagado", "Enviado", "Entregado", "Cancelado"];
 // Número de columna (1 = A)
 const C = { productos: 2, total: 3, nombre: 4, whatsapp: 5, direccion: 6, correo: 8, pago: 9, estado: 11, paqueteria: 12, guia: 13, link: 14, enviados: 15, idPedido: 16, idPago: 17, entregado: 18 };
-const TEXTO_ENTREGA = "Tu pedido llega en 3 a 7 días hábiles. En temporada alta o campañas puede tardar un poco más por el volumen de pedidos.";
+const TEXTO_ENTREGA = "Tu pedido llega en 3 a 7 días hábiles. En temporada alta puede demorar un poco más por el volumen de envíos.";
 const NOMBRES_PAQUETE = { uno: "1 frasco", duo: "Dúo Bienestar", trio: "Trío Bienestar" };
 const FACEBOOK_RESENAS = "https://www.facebook.com/HarmonClickMx/reviews";
 const DIAS_PARA_RESENA = 10; // estudios de e-commerce: ~10 días después de la entrega es cuando más responden
@@ -423,7 +423,7 @@ function correoGracias(p) {
       (p.id ? "<strong>Número de pedido:</strong> " + esc(p.id) + "<br>" : "") + "<strong>Total pagado:</strong> $" + esc(p.total) + " MXN",
       "<strong>Se enviará a:</strong> " + esc(p.direccion),
       TEXTO_ENTREGA,
-      "En cuanto salga tu paquete te mandamos otro correo con tu número de guía para que le des seguimiento."
+      "En cuanto salga tu paquete te enviamos tu número de guía para que rastrees tu pedido."
     ],
     tarjetasProductos(p.productos)
   );

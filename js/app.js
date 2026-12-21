@@ -5,7 +5,7 @@
   document.documentElement.classList.add("js");
 
   const HC = (window.HC = {});
-  const VERSION = "20261221e";   // lo actualiza herramientas/actualizar_version.py (evita datos viejos en caché)
+  const VERSION = "20261221f";   // lo actualiza herramientas/actualizar_version.py (evita datos viejos en caché)
   const CLAVE_CARRITO = "hc_carrito_v1";
   const CLAVE_ZONA = "hc_zona_v1";
 
@@ -324,7 +324,7 @@
       if (r.cubierto) {
         pintar("aviso--ok", "checkCirculo", "¡Sí llegamos a tu zona!",
           `<p>En ${r.municipio}, ${r.estado} tienes <strong style="display:inline;font-size:inherit">envío gratis</strong>.</p>
-           <p>Entrega estimada: <strong style="display:inline;font-size:inherit">${r.dias}</strong>.</p>
+           <p>Entrega estimada: <strong style="display:inline;font-size:inherit">${r.dias}</strong>. En temporada alta puede demorar un poco más por el volumen de envíos. Te enviamos tu número de guía para que rastrees tu pedido.</p>
            <p>Pago seguro en línea con tarjeta vía Mercado Pago.</p>
            ${o.irAProductos ? '<a class="enlace-flecha" href="#productos">Ver productos <span data-i="flecha"></span></a>' : ""}`);
       } else {
