@@ -24,7 +24,7 @@
     $("[data-g-sub]").textContent = "Si pagaste en OXXO o por transferencia, Mercado Pago puede tardar un poco en confirmarlo.";
     $("[data-g-pasos]").innerHTML =
       "<li>En cuanto se acredite tu pago te llega un correo de confirmación.</li>" +
-      "<li>Tu pedido llega en 3 a 7 días hábiles después de que se confirme el pago. En temporada alta puede demorar un poco más por el volumen de envíos. Te enviamos tu número de guía para que rastrees tu pedido.</li>" +
+      "<li>Una vez confirmado el pago, tu pedido llega en 3 a 7 días hábiles (en zonas más alejadas, hasta 9 días hábiles). En temporadas de alta demanda, la entrega puede tomar un poco más de tiempo; te agradecemos tu paciencia. En cuanto tu paquete salga, te enviaremos tu número de guía para que puedas seguir tu pedido en todo momento. 💚</li>" +
       "<li>Si tienes tu comprobante y quieres que lo revisemos, mándanoslo por WhatsApp.</li>";
   } else if (fallo) {
     $("[data-g-titulo]").textContent = "Tu pago no se completó";
