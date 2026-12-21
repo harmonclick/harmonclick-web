@@ -12,8 +12,8 @@
 
     const t = p.tema;
     const claves = HC.paquetesDe(p).map((x) => x.clave);
-    let clave = claves.includes("trio") ? "trio" : claves[claves.length - 1]; // el paquete más grande viene preseleccionado (es el favorito)
-    const favorito = clave;
+    const favorito = claves.includes("trio") ? "trio" : claves[claves.length - 1]; // el paquete más grande lleva la etiqueta FAVORITO
+    let clave = claves.includes("uno") ? "uno" : claves[0]; // viene preseleccionado 1 frasco: precio de entrada para quien llega por primera vez
 
     /* ---------- Plantilla ---------- */
     const slides = p.fotos.map((f, i) => `
