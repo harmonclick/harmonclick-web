@@ -124,7 +124,7 @@
                   <div class="checkout__campo">
                     <label for="ch-email">Correo electrónico <span class="req">*</span></label>
                     <input id="ch-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="ejemplo@correo.com" aria-describedby="ch-email-ayuda">
-                    <p class="checkout__ayuda" id="ch-email-ayuda">Ahí te enviamos la confirmación y tu número de guía.</p>
+                    <p class="checkout__ayuda" id="ch-email-ayuda">Ahí te iremos informando el estado de tu envío, junto con tu número de guía para rastrearlo.</p>
                   </div>
                   <div class="checkout__campo">
                     <label for="ch-colonia">Colonia <span class="req">*</span></label>
@@ -313,7 +313,7 @@
       // Validaciones
       if (!nombre) { mostrarError("Escribe tu nombre completo."); HC.$("#ch-nombre", raiz).focus(); return; }
       if (!tel || tel.length < 10) { mostrarError("Escribe un teléfono de 10 dígitos."); HC.$("#ch-tel", raiz).focus(); return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { mostrarError(email ? "Revisa tu correo electrónico." : "Escribe tu correo electrónico: ahí te enviamos la confirmación y tu número de guía."); HC.$("#ch-email", raiz).focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { mostrarError(email ? "Revisa tu correo electrónico." : "Escribe tu correo electrónico: ahí te iremos informando el estado de tu envío, junto con tu número de guía para rastrearlo."); HC.$("#ch-email", raiz).focus(); return; }
       if (!colonia || colonia === "__otra__") { mostrarError("Selecciona o escribe tu colonia."); return; }
       if (!calle) { mostrarError("Escribe tu calle y número."); HC.$("#ch-calle", raiz).focus(); return; }
 

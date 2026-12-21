@@ -30,7 +30,7 @@
     <form class="formulario" id="form-pedido" novalidate>
       ${txt("nombre", "Nombre completo", 'type="text" autocomplete="name" required aria-required="true"')}
       ${txt("telefono", "WhatsApp (10 dígitos)", 'type="tel" inputmode="numeric" autocomplete="tel-national" required aria-required="true"')}
-      ${txt("correo", "Correo electrónico", 'type="email" inputmode="email" autocomplete="email" required aria-required="true"', '<p class="checkout__ayuda">Ahí te enviamos la confirmación y tu número de guía.</p>')}
+      ${txt("correo", "Correo electrónico", 'type="email" inputmode="email" autocomplete="email" required aria-required="true"', '<p class="checkout__ayuda">Ahí te iremos informando el estado de tu envío, junto con tu número de guía para rastrearlo.</p>')}
       ${txt("cp", "Código postal", 'type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-required="true"', '<div id="estado-cp" aria-live="polite" style="margin-top:.5rem"></div>')}
       ${txt("calle", "Calle y número", 'type="text" autocomplete="address-line1" required aria-required="true"')}
       <div class="campo">
