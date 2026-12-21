@@ -11,6 +11,8 @@ QUÉ HACE
  4. Cuando eliges la Paquetería (lista) y escribes la Guía de Dropi → el Link de rastreo se llena solo
     y al cliente le llega "Tu pedido va en camino" con el botón para rastrear.
  5. Cuando pones Estado = Entregado → al cliente le llega "Tu pedido llegó".
+ 6. 10 días después de "Entregado" → al cliente le llega "¿Qué te pareció?" con el botón para dejar
+    su recomendación en la página de Facebook (sale entre 10:00 y 14:00, hora de México).
  Cada correo sale una sola vez por pedido (columna "Correos enviados").
  Si algo falla, la web usa el Link de pago fijo de siempre: la venta no se pierde.
 
@@ -23,7 +25,7 @@ PASOS (una sola vez, dentro de tu hoja "Pedidos web" → Extensiones > Apps Scri
         → Agregar propiedad: nombre MP_ACCESS_TOKEN  ·  valor: el Access Token → Guardar.
  3. En la lista de funciones de arriba elige "instalarDisparador" → Ejecutar → acepta los permisos
     (Ver detalles > Ir a ... > Permitir).
- 4. Elige "probarCorreos" → Ejecutar: te llegan los 3 correos de ejemplo a contacto.harmonclick@gmail.com.
+ 4. Elige "probarCorreos" → Ejecutar: te llegan los 4 correos de ejemplo a contacto.harmonclick@gmail.com.
  5. Implementar > Administrar implementaciones > lápiz > Versión: "Nueva versión" > Implementar.
     La URL /exec no cambia, así que la web no se toca.
 */
@@ -34,12 +36,14 @@ const WEB = "https://harmonclick.com";
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxLsgg98QpxVK-HqhZXI7JyYhwlmqHdBsr_QNCckx7QSv5FZpntoila7KehPVPqWlRq_Q/exec";
 const NOMBRE_HOJA = "Pedidos";
 const COLUMNAS = ["Fecha", "Productos / paquetes", "Total", "Nombre", "WhatsApp", "Dirección completa", "Referencias", "Correo", "Método de pago", "Origen",
-                  "Estado", "Paquetería", "Guía", "Link de rastreo", "Correos enviados", "ID pedido", "ID pago MP"];
+                  "Estado", "Paquetería", "Guía", "Link de rastreo", "Correos enviados", "ID pedido", "ID pago MP", "Fecha entregado"];
 const ESTADOS = ["Por confirmar pago", "Pagado", "Enviado", "Entregado", "Cancelado"];
 // Número de columna (1 = A)
-const C = { productos: 2, total: 3, nombre: 4, whatsapp: 5, direccion: 6, correo: 8, pago: 9, estado: 11, paqueteria: 12, guia: 13, link: 14, enviados: 15, idPedido: 16, idPago: 17 };
+const C = { productos: 2, total: 3, nombre: 4, whatsapp: 5, direccion: 6, correo: 8, pago: 9, estado: 11, paqueteria: 12, guia: 13, link: 14, enviados: 15, idPedido: 16, idPago: 17, entregado: 18 };
 const TEXTO_ENTREGA = "Tu pedido llega en 3 a 7 días hábiles. En temporada alta o campañas puede tardar un poco más por el volumen de pedidos.";
 const NOMBRES_PAQUETE = { uno: "1 frasco", duo: "Dúo Bienestar", trio: "Trío Bienestar" };
+const FACEBOOK_RESENAS = "https://www.facebook.com/HarmonClickMx/reviews";
+const DIAS_PARA_RESENA = 10; // estudios de e-commerce: ~10 días después de la entrega es cuando más responden
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Paqueterías de Dropi y su página de rastreo (las mismas del bot: config/negocio.md, sección "Paqueterías")
 const PAQUETERIAS = {
@@ -150,7 +154,7 @@ function filaNueva(pedido, b, productos, total, pago, idPedido) {
     Utilities.formatDate(new Date(), "America/Mexico_City", "yyyy-MM-dd HH:mm"),
     productos, total, b.nombre, b.whatsapp, String(pedido.direccion), String(pedido.referencias || ""),
     b.correo, pago, String(pedido.origen || "Web"),
-    "Por confirmar pago", "", "", "", "", idPedido, ""
+    "Por confirmar pago", "", "", "", "", idPedido, "", ""
   ];
 }
 
@@ -311,9 +315,10 @@ function procesarPago(idPago) {
 /* Ejecutar UNA vez a mano: crea el disparador que revisa cada cambio que haces en la hoja */
 function instalarDisparador() {
   ScriptApp.getProjectTriggers()
-    .filter((t) => t.getHandlerFunction() === "alEditar")
+    .filter((t) => ["alEditar", "revisarResenas"].includes(t.getHandlerFunction()))
     .forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger("alEditar").forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
+  ScriptApp.newTrigger("revisarResenas").timeBased().everyHours(1).create(); // correo de opinión, 10 días después
   aplicarListas(obtenerHoja());
 }
 
@@ -361,7 +366,36 @@ function revisarFila(hoja, fila) {
       hoja.getRange(fila, C.estado).setValue("Enviado");
     }
   }
-  if (estado === "Entregado") anotarUnaVez(hoja, fila, "entregado", mandarA(correoEntregado(pedido)));
+  if (estado === "Entregado") {
+    if (!v[C.entregado - 1]) hoja.getRange(fila, C.entregado).setValue(new Date()); // para el correo de opinión
+    anotarUnaVez(hoja, fila, "entregado", mandarA(correoEntregado(pedido)));
+  }
+}
+
+/* Cada hora: manda "¿Qué te pareció?" a los pedidos entregados hace 10 días o más (solo de 10:00 a 14:00, hora de México) */
+function revisarResenas() {
+  const horaMx = Number(Utilities.formatDate(new Date(), "America/Mexico_City", "H"));
+  if (horaMx < 10 || horaMx >= 14) return;
+  const hoja = obtenerHoja();
+  const ultima = hoja.getLastRow();
+  if (ultima < 2) return;
+  const datos = hoja.getRange(2, 1, ultima - 1, COLUMNAS.length).getValues();
+  const limite = Date.now() - DIAS_PARA_RESENA * 24 * 60 * 60 * 1000;
+  const bloqueo = LockService.getScriptLock();
+  bloqueo.waitLock(20000);
+  try {
+    datos.forEach((v, i) => {
+      const entregado = v[C.entregado - 1];
+      const correo = String(v[C.correo - 1] || "").trim();
+      if (String(v[C.estado - 1]) !== "Entregado" || !(entregado instanceof Date) || entregado.getTime() > limite) return;
+      if (!CORREO_VALIDO.test(correo) || String(v[C.enviados - 1] || "").split(", ").includes("opinion")) return;
+      const pedido = { nombre: String(v[C.nombre - 1] || "").trim().split(/\s+/)[0], productos: String(v[C.productos - 1] || "") };
+      const m = correoResena(pedido);
+      anotarUnaVez(hoja, i + 2, "opinion", () => MailApp.sendEmail({ to: correo, subject: m.asunto, htmlBody: m.html, body: m.texto, name: "Harmon & Click", replyTo: CORREO_AVISOS }));
+    });
+  } finally {
+    bloqueo.releaseLock();
+  }
 }
 
 /* Hace algo (mandar un correo) solo si no está anotado en "Correos enviados"; si sale bien, lo anota */
@@ -425,6 +459,20 @@ function correoEntregado(p) {
   );
 }
 
+function correoResena(p) {
+  const boton = '<p style="margin:8px 0 24px"><a href="' + FACEBOOK_RESENAS + '" style="background:#0a0a0a;color:#ffffff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:600;display:inline-block;border-bottom:2px solid #c9a24b">Dejar mi opinión en Facebook</a></p>';
+  return armar(
+    p.nombre + ", ¿qué te pareció tu compra?",
+    "¿Cómo te ha ido, " + p.nombre + "?",
+    [
+      "Ya pasaron unos días desde que recibiste tu pedido y nos encantaría saber cómo fue tu experiencia con nosotros.",
+      "Cuéntanos qué te pareció la atención, la entrega y tu producto. Tu opinión nos ayuda a mejorar y a que otras personas compren con confianza.",
+      "Te toma menos de un minuto:"
+    ],
+    tarjetasProductos(p.productos) + boton + '<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#6b655c">¡Gracias por elegir Harmon &amp; Click!</p>'
+  );
+}
+
 /* Una tarjeta por producto del pedido: foto + nombre + paquete; todo lleva a la página del producto */
 function tarjetasProductos(texto) {
   let lista = [];
@@ -475,10 +523,10 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/* Ejecutar a mano para ver los 3 correos de ejemplo en tu bandeja */
+/* Ejecutar a mano para ver los 4 correos de ejemplo en tu bandeja */
 function probarCorreos() {
   const ejemplo = { nombre: "Leslie", productos: "Probiótico Vaginal URO (1 frasco)", total: "479", id: "HC-261221-EJEMP",
                     direccion: "Av. Ejemplo 123, Col. Centro, Zapopan, Jalisco, C.P. 45030", paqueteria: "Quality Post", guia: "DPI1234567890", link: PAQUETERIAS["Quality Post"] };
-  [correoGracias(ejemplo), correoEnCamino(ejemplo), correoEntregado(ejemplo)].forEach((m) =>
+  [correoGracias(ejemplo), correoEnCamino(ejemplo), correoEntregado(ejemplo), correoResena(ejemplo)].forEach((m) =>
     MailApp.sendEmail({ to: CORREO_AVISOS, subject: "[PRUEBA] " + m.asunto, htmlBody: m.html, body: m.texto, name: "Harmon & Click" }));
 }
