@@ -324,25 +324,30 @@
 
       HC.registrarEvento("comprar_ahora", { producto: p.nombreCorto, paquete: paq.nombre, precio: paq.precio });
 
-      /* Registrar pedido en Google Sheet (sin bloquear el pago) */
+      /* Registrar pedido en Google Sheet y pasar a Mercado Pago (regresa a gracias.html) */
       const pedido = {
         productos: `${p.nombreCorto} (${paq.nombre})`,
         total: paq.precio,
+        productoId: p.id,
+        paquete: clave,
+        cantidad: paq.n,
+        nombreProducto: p.nombreCorto,
+        valor: paq.precio,
         nombre: nombre,
         whatsapp: tel.replace(/\D/g, ""),
         direccion: `${calle}, Col. ${colonia}, ${zonaActual.municipio}, ${zonaActual.estado}, C.P. ${zonaActual.cp}`,
         referencias: ref,
         correo: email,
-        pago: "Mercado Pago (Link de pago)",
+        pago: "Mercado Pago",
         origen: "Web (producto)"
       };
-      if (datos.sitio.pedidosUrl) {
-        /* keepalive: el registro termina aunque la página ya se haya ido a Mercado Pago */
-        fetch(datos.sitio.pedidosUrl, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pedido) }).catch(() => {});
-      }
-
-      /* Redirigir al pago con Mercado Pago */
-      window.location.href = urlPago;
+      const btnComprar = HC.$("#btn-comprar", raiz);
+      if (btnComprar.disabled) return;
+      btnComprar.disabled = true;
+      btnComprar.textContent = "Abriendo pago seguro…";
+      await HC.pagarConMercadoPago(datos, pedido, urlPago);
+      /* Si el navegador vuelve atrás a esta página, el botón queda listo otra vez */
+      setTimeout(() => { btnComprar.disabled = false; btnComprar.textContent = "PAGAR CON MERCADO PAGO"; }, 4000);
     });
 
     function mostrarError(msg) {

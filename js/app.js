@@ -5,7 +5,7 @@
   document.documentElement.classList.add("js");
 
   const HC = (window.HC = {});
-  const VERSION = "20261221b";   // lo actualiza herramientas/actualizar_version.py (evita datos viejos en caché)
+  const VERSION = "20261221c";   // lo actualiza herramientas/actualizar_version.py (evita datos viejos en caché)
   const CLAVE_CARRITO = "hc_carrito_v1";
   const CLAVE_ZONA = "hc_zona_v1";
 
@@ -15,6 +15,33 @@
     escribir(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento: seguimos sin guardar */ } }
   };
   HC.fmt = (n) => "$" + Math.round(n).toLocaleString("es-MX");
+
+  /* ---------- Pago con Mercado Pago ----------
+     Pide a Apps Script un pago hecho para este pedido (regresa a gracias.html y avisa cuando se paga, para el correo de gracias).
+     El precio lo calcula Apps Script con data/products.json, no el navegador.
+     Si Apps Script no responde o no da enlace, se usa el Link de pago fijo de siempre (urlRespaldo): la venta nunca se pierde. */
+  HC.CLAVE_PEDIDO = "hc_pedido_pendiente_v1";
+  HC.pagarConMercadoPago = async (datos, pedido, urlRespaldo) => {
+    const id = "HC-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+    guardaSeguro.escribir(HC.CLAVE_PEDIDO, { id, producto: pedido.nombreProducto || "", productoId: pedido.productoId, valor: pedido.valor || 0, fecha: Date.now() });
+    let url = null;
+    if (datos.sitio.pedidosUrl) {
+      const control = new AbortController();
+      const espera = setTimeout(() => control.abort(), 12000);
+      try {
+        const r = await fetch(datos.sitio.pedidosUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...pedido, accion: "crear_pago", id }),
+          signal: control.signal
+        });
+        const j = await r.json();
+        if (j && j.ok && typeof j.url === "string" && /^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.mx)?\//.test(j.url)) url = j.url;
+      } catch (e) { /* sin respuesta: usamos el link fijo */ }
+      finally { clearTimeout(espera); }
+    }
+    window.location.href = url || urlRespaldo;
+  };
   HC.sinAcentos = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   HC.$ = (s, r) => (r || document).querySelector(s);
   HC.$$ = (s, r) => Array.from((r || document).querySelectorAll(s));

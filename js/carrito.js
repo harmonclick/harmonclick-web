@@ -397,6 +397,15 @@
         btnPedir.disabled = true;
         btnPedir.textContent = "Procesando…";
 
+        /* Un solo producto (sin combo): Apps Script guarda el pedido y crea el pago que regresa a gracias.html */
+        if (urlPagoDirecto && c.lineas.length === 1 && !c.comboAplicado && !pedido.web_extra) {
+          const l = c.lineas[0];
+          HC.registrarEvento("pedido_enviado", { producto: nombres, valor: c.total, metodo_pago: "mercado_pago", moneda: "MXN" });
+          HC.carrito.vaciar();
+          await HC.pagarConMercadoPago(datos, { ...pedido, pago: "Mercado Pago", productoId: l.id, cantidad: l.qty, nombreProducto: l.producto.nombreCorto, valor: c.total }, urlPagoDirecto);
+          return;
+        }
+
         /* Registrar pedido en Google Sheet */
         const guardado = datos.sitio.pedidosUrl && !pedido.web_extra
           ? await guardarPedido(datos.sitio.pedidosUrl, pedido).then(() => true, () => false)

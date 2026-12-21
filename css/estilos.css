@@ -752,3 +752,6 @@ body.con-barra, body.con-carro { padding-bottom: calc(var(--bar-prod) + var(--ba
 .resumen-prod__apoya svg { width: 14px; height: 14px; stroke-width: 2; color: var(--ink); flex: none; }
 .resumen-prod__datos { padding-top: var(--s2); border-top: 1px solid var(--line); font-size: var(--t-xs); letter-spacing: .01em; }
 @media (max-width: 899px) { .zona__marca { gap: var(--s4); padding: var(--s4) var(--s4) calc(var(--s4) + 14px); } .zona__marca-video { width: 118px; } .zona__marca-titulo { font-size: 1.25rem; } }
+
+/* ---------- Página de gracias ---------- */
+.gracias__acciones { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
