@@ -1,15 +1,20 @@
 <!doctype html>
 <html lang="es-MX">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MTRG7J935J"></script>
+  <script>
+    /* Tráfico interno: abre harmonclick.com/?interno=1 en tu celular o compu y tus visitas dejan de contar en Analytics y Meta. ?interno=0 lo quita. */
+    (function(){try{var q=new URLSearchParams(location.search).get('interno');if(q==='1')localStorage.setItem('hc_interno','1');if(q==='0')localStorage.removeItem('hc_interno');window.HC_INTERNO=localStorage.getItem('hc_interno')==='1';}catch(e){window.HC_INTERNO=false;}})();
+    if(!window.HC_INTERNO){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-MTRG7J935J';document.head.appendChild(s);}
+  </script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-MTRG7J935J');
+    if(!window.HC_INTERNO) gtag('config', 'G-MTRG7J935J');
   </script>
   <!-- Meta Pixel Code -->
   <script>
+  if(!window.HC_INTERNO){
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -20,6 +25,7 @@
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '2111767482741613');
   fbq('track', 'PageView');
+  }
   </script>
   <noscript><img height="1" width="1" style="display:none"
   src="https://www.facebook.com/tr?id=2111767482741613&ev=PageView&noscript=1"
@@ -44,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&amp;family=Plus+Jakarta+Sans:wght@400..600&amp;display=swap">
-  <link rel="stylesheet" href="css/estilos.css?v=20261221l">
+  <link rel="stylesheet" href="css/estilos.css?v=20261228">
   <!-- INICIO:FAQ-LD -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo pago mi pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Pagas en línea a través de Mercado Pago. Puedes usar tarjeta de crédito o débito, pagar en efectivo en OXXO, 7-Eleven y más tiendas, o hacer una transferencia SPEI. Es seguro, rápido y nunca te pedimos datos bancarios directamente."}}, {"@type": "Question", "name": "¿Llegan a mi zona?", "acceptedAnswer": {"@type": "Answer", "text": "Escribe tu código postal en el revisor «¿Llegamos a tu zona?» y te respondemos al instante. Si tu zona no tiene cobertura de envío, escríbenos por WhatsApp y buscamos una solución."}}, {"@type": "Question", "name": "¿Cuánto tarda en llegar mi pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Tu pedido llega en 3 a 7 días hábiles (en zonas más alejadas, hasta 9 días hábiles). En temporadas de alta demanda, la entrega puede tomar un poco más de tiempo; te agradecemos tu paciencia. En cuanto tu paquete salga, te enviaremos tu número de guía para que puedas seguir tu pedido en todo momento. El repartidor te llama antes para coordinar la entrega."}}, {"@type": "Question", "name": "¿Los productos son originales?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Todos nuestros productos son 100% originales y llegan sellados."}}, {"@type": "Question", "name": "¿Cómo hago mi pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Elige tu producto y tu paquete, llena tus datos de entrega y paga en línea vía Mercado Pago con tarjeta, en OXXO o por transferencia. Te llega un correo con la confirmación de tu pedido. Revisa que tu dirección, código postal y teléfono estén completos y correctos. Si tienes dudas, escríbenos por WhatsApp."}}, {"@type": "Question", "name": "¿Qué formas de pago aceptan?", "acceptedAnswer": {"@type": "Answer", "text": "Aceptamos tarjeta de crédito o débito, transferencia SPEI y depósito en efectivo, todo a través de Mercado Pago. Es seguro y rápido."}}, {"@type": "Question", "name": "¿Mi pago es seguro?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Todos los pagos se procesan a través de Mercado Pago, una de las plataformas de pago más seguras de Latinoamérica. Nunca almacenamos los datos de tu tarjeta."}}, {"@type": "Question", "name": "¿El envío tiene costo?", "acceptedAnswer": {"@type": "Answer", "text": "No. El envío es gratis y no hay pedido mínimo: puedes comprar desde 1 frasco. El envío gratis cubre una entrega: si el paquete regresa por datos incorrectos o porque nadie lo recibió, el reenvío tiene costo según tu código postal."}}, {"@type": "Question", "name": "¿Puedo devolver mi pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Si tu pedido no llega o llega dañado, te devolvemos tu dinero. Además, tienes 5 días hábiles después de recibirlo para cancelar tu compra, siempre que el producto esté cerrado y con su sello intacto; el envío de regreso corre por tu cuenta y te devolvemos el precio que pagaste. Te recomendamos revisar el sello al recibir tu pedido, frente al repartidor, y avisarnos de cualquier problema dentro de las 48 horas siguientes. Consulta todos los detalles en nuestra página de Garantía y devoluciones o escríbenos por WhatsApp."}}, {"@type": "Question", "name": "¿Cuál es el horario de atención?", "acceptedAnswer": {"@type": "Answer", "text": "Atención por WhatsApp todos los días."}}, {"@type": "Question", "name": "¿Los productos son para niños?", "acceptedAnswer": {"@type": "Answer", "text": "No. Ninguno de nuestros productos es para niños. Cada producto indica a quién va dirigido y cuándo no se recomienda."}}]}</script>
 <!-- FIN:FAQ-LD -->
@@ -115,7 +121,7 @@
     </div>
   </main>
   <div data-pie></div>
-  <script src="js/app.js?v=20261221l" defer></script>
-  <script src="js/faq.js?v=20261221l" defer></script>
+  <script src="js/app.js?v=20261228" defer></script>
+  <script src="js/faq.js?v=20261228" defer></script>
 </body>
 </html>

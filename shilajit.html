@@ -1,15 +1,20 @@
 <!doctype html>
 <html lang="es-MX">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MTRG7J935J"></script>
+  <script>
+    /* Tráfico interno: abre harmonclick.com/?interno=1 en tu celular o compu y tus visitas dejan de contar en Analytics y Meta. ?interno=0 lo quita. */
+    (function(){try{var q=new URLSearchParams(location.search).get('interno');if(q==='1')localStorage.setItem('hc_interno','1');if(q==='0')localStorage.removeItem('hc_interno');window.HC_INTERNO=localStorage.getItem('hc_interno')==='1';}catch(e){window.HC_INTERNO=false;}})();
+    if(!window.HC_INTERNO){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-MTRG7J935J';document.head.appendChild(s);}
+  </script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-MTRG7J935J');
+    if(!window.HC_INTERNO) gtag('config', 'G-MTRG7J935J');
   </script>
   <!-- Meta Pixel Code -->
   <script>
+  if(!window.HC_INTERNO){
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -20,6 +25,7 @@
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '2111767482741613');
   fbq('track', 'PageView');
+  }
   </script>
   <noscript><img height="1" width="1" style="display:none"
   src="https://www.facebook.com/tr?id=2111767482741613&ev=PageView&noscript=1"
@@ -48,8 +54,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&amp;family=Plus+Jakarta+Sans:wght@400..600&amp;display=swap">
-  <link rel="stylesheet" href="css/estilos.css?v=20261221l">
-  <link rel="preload" href="data/products.json?v=20261221l" as="fetch" crossorigin>
+  <link rel="stylesheet" href="css/estilos.css?v=20261228">
+  <link rel="preload" href="data/products.json?v=20261228" as="fetch" crossorigin>
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Product",
@@ -137,7 +143,7 @@
     </div>
   </main>
   <div data-pie></div>
-  <script src="js/app.js?v=20261221l" defer></script>
-  <script src="js/producto.js?v=20261221l" defer></script>
+  <script src="js/app.js?v=20261228" defer></script>
+  <script src="js/producto.js?v=20261228" defer></script>
 </body>
 </html>
